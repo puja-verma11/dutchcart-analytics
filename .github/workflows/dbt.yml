@@ -1,0 +1,33 @@
+name: dbt CI
+
+# When does this run?
+on:
+  pull_request:
+    branches: [main]      # every pull request into main
+  push:
+    branches: [main]      # every push to main
+  workflow_dispatch:      # a "Run workflow" button on GitHub
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python packages
+        run: uv sync
+
+      # data/ is not in git, so CI makes its own small test dataset
+      - name: 1. Generate 30 days of test data
+        run: uv run python generator/live_feed.py history --days 30
+
+      - name: 2. Load raw JSON into DuckDB
+        run: uv run python loader/load_to_duckdb.py
+
+      - name: 3. dbt build (models + tests)
+        working-directory: dutchcart
+        run: uv run dbt build --target duckdb --profiles-dir ci
