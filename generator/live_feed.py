@@ -69,7 +69,7 @@ DEVICES = ["mobile"] * 6 + ["desktop"] * 3 + ["tablet"]
 TABLES = ["products", "customers", "inventory_snapshots", "web_events", "orders",
           "order_items", "payments", "shipments", "returns", "reviews", "marketing_spend"]
 # cost per visit for paid online channels (EUR); TV/radio are offline campaigns
-COST_PER_VISIT = {"google_ads": 0.45, "instagram": 0.35, "tiktok": 0.25, "affiliate": 0.30, "email": 0.02}
+COST_PER_VISIT = {"google_ads": 2.70, "instagram": 4.10, "tiktok": 4.70, "affiliate": 2.30, "email": 0.40}
 
 # ---------------- shop memory ----------------
 CUSTOMERS, PENDING = [], []      # PENDING = paid orders waiting for shipment/return/review
