@@ -110,6 +110,40 @@ semantic_models:
       - name: category
         type: categorical
 
+  - name: sessions
+    description: "One row per website visit (fct_sessions)"
+    model: ref('fct_sessions')
+    defaults:
+      agg_time_dimension: session_date
+    entities:
+      - name: session
+        type: primary
+        expr: session_id
+    dimensions:
+      - name: session_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: channel
+        type: categorical
+      - name: device
+        type: categorical
+    measures:
+      - name: visits
+        description: "Number of website visits"
+        agg: count
+        expr: session_id
+      - name: cart_visits
+        description: "Visits with at least one add to cart"
+        agg: sum
+        expr: has_add_to_cart
+      - name: purchase_visits
+        description: "Visits that ended in a purchase"
+        agg: sum
+        expr: has_purchase
+
+
+
 metrics:
 
   - name: revenue
@@ -195,3 +229,29 @@ metrics:
     type_params:
       numerator: items_returned
       denominator: items_sold
+
+  - name: visits
+    label: "Visits"
+    type: simple
+    type_params:
+      measure: visits
+
+  - name: purchase_visits
+    label: "Visits with a purchase"
+    type: simple
+    type_params:
+      measure: purchase_visits
+
+  - name: cart_visits
+    label: "Visits with add to cart"
+    type: simple
+    type_params:
+      measure: cart_visits
+
+  - name: conversion_rate
+    label: "Conversion rate"
+    description: "Share of visits that ended in a purchase"
+    type: ratio
+    type_params:
+      numerator: purchase_visits
+      denominator: visits

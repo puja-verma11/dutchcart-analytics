@@ -52,3 +52,10 @@ models:
       - name: date_day
         granularity: day
         data_tests: [unique, not_null]
+
+  - name: fct_sessions
+    description: "One row per website visit (session). Shows how many visitors become buyers and where the others leave the funnel."
+    columns:
+      - name: session_id
+        description: "Unique visit. If this fails, the group by is wrong."
+        data_tests: [unique, not_null]
