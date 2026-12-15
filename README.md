@@ -149,8 +149,15 @@ Every model is tested with dbt (all passing):
 | `dim_customers` | dimension | one customer (lifetime orders, revenue, segment) | repeat rate, best customers |
 | `dim_products` | dimension | one product (category, price, margin) | category and margin analysis |
 | `dim_date` | dimension | one calendar day | trends by month, weekday, TV days |
+| `fct_sessions` | fact | one website visit (session) | conversion funnel: visit → cart → checkout → purchase |
 
-Planned: `fct_sessions` (website funnel) and a semantic layer with metric definitions.
+**Semantic layer (MetricFlow):** 16 metrics defined once in `models/marts/_semantic.yml`, including revenue, AOV, ROAS, return rate, late delivery rate and conversion rate. Example:
+
+```bash
+uv run mf query --metrics conversion_rate --group-by session__device
+```
+
+**Analyses:** stakeholder questions answered in SQL, with the answer written at the top of each file, in `dutchcart/analyses/`.
 
 **Runs on two databases:** the same models build on **Snowflake** and on **DuckDB** (free, local). Small adapter-aware macros in `macros/cross_db.sql` write the right SQL for each, e.g. `{{ json_field('order_id', 'string') }}` becomes `record:order_id::string` on Snowflake and `cast(record->>'order_id' as varchar)` on DuckDB.
 
@@ -211,16 +218,26 @@ uv run dbt build --target dev
 - [x] dbt staging layer with tests
 - [x] Marts: 3 facts + 3 dimensions in a star schema
 - [x] Portable: runs on Snowflake and DuckDB (cross-database macros)
-- [ ] Website funnel mart (`fct_sessions`)
-- [ ] Semantic layer: metrics defined once in dbt (MetricFlow)
-- [ ] SQL analysis per stakeholder question
-- [ ] Dashboard on top of the metrics
-- [ ] Insights memo: 3 findings and 3 recommendations
-- [ ] CI with GitHub Actions (`dbt build` on every pull request)
+- [x] Website funnel mart (`fct_sessions`)
+- [x] Semantic layer: 16 metrics defined once in dbt (MetricFlow)
+- [x] CI with GitHub Actions: generates test data and runs all models and tests on every push and pull request
+- [x] One-command pipeline (`run_pipeline.sh`)
+- [x] SQL analysis: CEO and Operations questions
+- [ ] SQL analysis: discounts and promo codes
+- [ ] Tableau dashboard on top of the marts
+- [ ] AI analyst agent that answers questions through the semantic layer, with an eval set
 
 ## Key findings
 
-*Coming after the analysis step.*
+Based on 180 days of simulated data (June – November 2026).
+
+1. **Revenue is growing, basket size is not.** Revenue grew 11% from July to October (~€500K/month), driven by more orders. Average order value is slowly falling (€346 → €329).
+2. **Returns cost ~€310K (~12% of revenue).** Fashion (36%) and Shoes (29%) have the highest return rates, pointing to a sizing problem. Electronics is returned rarely (6.6%) but is the biggest loss (€107K) because items are expensive.
+3. **DPD is late twice as often as DHL** (15.9% vs 8.6%) and is a day slower. Late orders get ~2.4 review stars vs ~4.2 on time, for every carrier.
+4. **Mobile converts badly.** 60% of visits are on mobile, but mobile converts at 3.2% vs 5.5% on desktop.
+5. **Low ROAS on TikTok and Instagram is a cost problem, not a traffic problem.** Their visitors convert about as well as Google's (~3.7%), but their clicks cost much more.
+
+**Recommendations:** add size guides and fit reviews for Fashion and Shoes; move volume from DPD to DHL or renegotiate DPD's delivery promise; improve the mobile shopping experience; lower cost per click on TikTok and Instagram or shift budget to Google and affiliate.
 
 ---
 
