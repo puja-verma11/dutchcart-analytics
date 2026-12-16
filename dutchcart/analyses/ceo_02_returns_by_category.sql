@@ -1,4 +1,7 @@
 -- CEO question: Where are we losing money? (Leak 1: returns)
+--  Returns: products sent back = money refunded
+--Late deliveries: unhappy customers
+-- Discounts: promo codes
 -- Answer: ~€310K returned (~12% of revenue).
 --         Fashion (36%) and Shoes (29%) highest return rate: sizing problem.
 --         Electronics low rate (6.6%) but biggest loss (€107K): expensive items.
