@@ -9,6 +9,7 @@ dependencies = [
     "dbt-snowflake>=1.12.3",
     "duckdb>=1.5.6",
     "faker>=40.43.0",
+    "ollama>=0.6.5",
     "python-dotenv>=1.2.4",
     "snowflake-connector-python>=4.8.0",
 ]

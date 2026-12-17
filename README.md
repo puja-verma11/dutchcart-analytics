@@ -159,6 +159,21 @@ uv run mf query --metrics conversion_rate --group-by session__device
 
 **Analyses:** stakeholder questions answered in SQL, with the answer written at the top of each file, in `dutchcart/analyses/`.
 
+## AI analyst agent (in progress)
+
+Goal: a manager asks a question in plain English ("Which device converts worst?"), and an LLM answers it **only through the semantic layer**. The LLM picks a metric and a group-by, MetricFlow calculates the number, and the LLM explains the result. Because the LLM can only choose from the 16 defined metrics, it cannot invent its own SQL or numbers.
+
+The LLM runs locally with [Ollama](https://ollama.com) (`qwen3:8b`): free, and no data leaves the machine.
+
+| Part | File | Status |
+|---|---|---|
+| Tool: run a MetricFlow query from Python | `agent/tools.py` | done |
+| Menu: read the metric list from `_semantic.yml` | `agent/menu.py` | done |
+| Local LLM connection (Ollama) | `agent/brain.py` | done |
+| Allowed group-bys per metric | `agent/tools.py` | in progress |
+| LLM picks metric + group-by (tool calling) and explains the answer | | to do |
+| Eval set: 10–15 questions with known correct answers | | to do |
+
 **Runs on two databases:** the same models build on **Snowflake** and on **DuckDB** (free, local). Small adapter-aware macros in `macros/cross_db.sql` write the right SQL for each, e.g. `{{ json_field('order_id', 'string') }}` becomes `record:order_id::string` on Snowflake and `cast(record->>'order_id' as varchar)` on DuckDB.
 
 ## Project structure
@@ -174,6 +189,7 @@ dutchcart-analytics/
 │   ├── macros/                    # schema naming + cross-database helpers
 │   ├── ci/profiles.yml            # connection settings for CI (no secrets)
 │   └── tests/                     # custom data tests (reconciliation)
+├── agent/                         # AI analyst agent (in progress): tools, metric menu, local LLM
 ├── snowflake/sql/                 # exploration queries
 ├── pyproject.toml / uv.lock       # Python dependencies (uv)
 └── README.md
@@ -225,7 +241,7 @@ uv run dbt build --target dev
 - [x] SQL analysis: CEO and Operations questions
 - [ ] SQL analysis: discounts and promo codes
 - [ ] Tableau dashboard on top of the marts
-- [ ] AI analyst agent that answers questions through the semantic layer, with an eval set
+- [ ] AI analyst agent that answers questions through the semantic layer, with an eval set (in progress: see [AI analyst agent](#ai-analyst-agent-in-progress))
 
 ## Key findings
 
