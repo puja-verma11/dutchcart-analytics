@@ -64,10 +64,11 @@ flowchart LR
         s_inv[stg_inventory_snapshots]
     end
 
-    subgraph MARTS["MARTS: 6 tables, star schema"]
+    subgraph MARTS["MARTS: 7 tables, star schema"]
         f_orders[fct_orders]
         f_items[fct_order_items]
         f_mkt[fct_marketing_daily]
+        f_sess[fct_sessions]
         d_customers[dim_customers]
         d_products[dim_products]
         d_date[dim_date]
@@ -87,6 +88,8 @@ flowchart LR
     s_web --> f_mkt
     f_orders --> f_mkt
 
+    s_web --> f_sess
+
     s_customers --> d_customers
     f_orders --> d_customers
     s_products --> d_products
@@ -95,15 +98,15 @@ flowchart LR
 
     classDef fact fill:#FAECE7,stroke:#993C1D,color:#712B13
     classDef dim fill:#E1F5EE,stroke:#0F6E56,color:#085041
-    class f_orders,f_items,f_mkt fact
+    class f_orders,f_items,f_mkt,f_sess fact
     class d_customers,d_products,d_date dim
 ```
 
 </details>
 
-Facts (coral) record **what happened** (orders, items, marketing days). Dimensions (green) describe **who, what and when** (customers, products, dates). `dim_date` is generated (a calendar), and `stg_payments` / `stg_inventory_snapshots` are ready for later analyses.
+Facts (coral) record **what happened** (orders, items, marketing days, website visits). Dimensions (green) describe **who, what and when** (customers, products, dates). `dim_date` is generated (a calendar), and `stg_payments` / `stg_inventory_snapshots` are ready for later analyses.
 
-**Why 11 staging models but only 6 marts?** Staging follows the *sources* (one view per source table). Marts follow the *business questions*, and one mart often combines several staging views.
+**Why 11 staging models but only 7 marts?** Staging follows the *sources* (one view per source table). Marts follow the *business questions*, and one mart often combines several staging views.
 
 | Layer | Schema (Snowflake and DuckDB) | What happens |
 |---|---|---|
@@ -159,7 +162,7 @@ uv run mf query --metrics conversion_rate --group-by session__device
 
 **Analyses:** stakeholder questions answered in SQL, with the answer written at the top of each file, in `dutchcart/analyses/`.
 
-## AI analyst agent (in progress)
+## AI analyst agent (prototype, paused)
 
 Goal: a manager asks a question in plain English ("Which device converts worst?"), and an LLM answers it **only through the semantic layer**. The LLM picks a metric and a group-by, MetricFlow calculates the number, and the LLM explains the result. Because the LLM can only choose from the 16 defined metrics, it cannot invent its own SQL or numbers.
 
@@ -170,9 +173,11 @@ The LLM runs locally with [Ollama](https://ollama.com) (`qwen3:8b`): free, and n
 | Tool: run a MetricFlow query from Python | `agent/tools.py` | done |
 | Menu: read the metric list from `_semantic.yml` | `agent/menu.py` | done |
 | Local LLM connection (Ollama) | `agent/brain.py` | done |
-| Allowed group-bys per metric | `agent/tools.py` | in progress |
-| LLM picks metric + group-by (tool calling) and explains the answer | | to do |
-| Eval set: 10–15 questions with known correct answers | | to do |
+| Allowed group-bys per metric | `agent/tools.py` | done |
+| LLM picks metric + group-by (tool calling) and explains the answer | | next step |
+| Eval set: 10–15 questions with known correct answers | | next step |
+
+The building blocks work on their own; the agent does not yet answer questions end to end.
 
 **Runs on two databases:** the same models build on **Snowflake** and on **DuckDB** (free, local). Small adapter-aware macros in `macros/cross_db.sql` write the right SQL for each, e.g. `{{ json_field('order_id', 'string') }}` becomes `record:order_id::string` on Snowflake and `cast(record->>'order_id' as varchar)` on DuckDB.
 
@@ -189,7 +194,7 @@ dutchcart-analytics/
 │   ├── macros/                    # schema naming + cross-database helpers
 │   ├── ci/profiles.yml            # connection settings for CI (no secrets)
 │   └── tests/                     # custom data tests (reconciliation)
-├── agent/                         # AI analyst agent (in progress): tools, metric menu, local LLM
+├── agent/                         # AI analyst agent (prototype): tools, metric menu, local LLM
 ├── snowflake/sql/                 # exploration queries
 ├── pyproject.toml / uv.lock       # Python dependencies (uv)
 └── README.md
@@ -232,7 +237,7 @@ uv run dbt build --target dev
 - [x] Data generator with realistic dirty data
 - [x] Snowflake loader (internal stage, COPY INTO)
 - [x] dbt staging layer with tests
-- [x] Marts: 3 facts + 3 dimensions in a star schema
+- [x] Marts: 4 facts + 3 dimensions in a star schema
 - [x] Portable: runs on Snowflake and DuckDB (cross-database macros)
 - [x] Website funnel mart (`fct_sessions`)
 - [x] Semantic layer: 16 metrics defined once in dbt (MetricFlow)
@@ -241,7 +246,7 @@ uv run dbt build --target dev
 - [x] SQL analysis: CEO and Operations questions
 - [ ] SQL analysis: discounts and promo codes
 - [ ] Tableau dashboard on top of the marts
-- [ ] AI analyst agent that answers questions through the semantic layer, with an eval set (in progress: see [AI analyst agent](#ai-analyst-agent-in-progress))
+- [ ] AI analyst agent that answers questions through the semantic layer, with an eval set (building blocks done: see [AI analyst agent](#ai-analyst-agent-prototype-paused))
 
 ## Key findings
 

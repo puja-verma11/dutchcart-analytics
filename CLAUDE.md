@@ -39,8 +39,17 @@ Flow: Python generator -> RAW (DuckDB) -> dbt STAGING (11 views) -> MARTS (star 
 4. Mobile converts 3.2% vs desktop 5.5%.
 5. TikTok/Instagram low ROAS is a cost-per-click problem, not a traffic quality problem.
 
-## Next steps
-1. **AI analyst agent**: a question in plain English -> the agent picks a metric -> MetricFlow runs it -> the agent explains the answer. Plus an eval set of 10–15 questions with known correct answers. LLM choice still open (Claude API or Ollama).
+## Status (Dec 2026): project wrapped up, agent paused
+- Pipeline, marts, tests, semantic layer, analyses and findings are done.
+- Agent building blocks in `agent/`: `tools.py` (`run_metric`, `list_dimensions` via `mf`), `menu.py` (`load_metrics` from `_semantic.yml`), `brain.py` (`ask()` via Ollama, model `qwen3:8b`; the Mac has 16 GB RAM, so keep models around 8B).
+- Each metric only allows its own group-bys (e.g. `roas` -> `marketing_day__*`, `conversion_rate` -> `session__*`). Use `list_dimensions` and don't guess.
+
+## Next steps (if the project is picked up again)
+1. **AI analyst agent**: Ollama tool calling (the LLM picks a metric and group-by -> `run_metric` -> the LLM explains the answer), then an eval set of 10–15 questions with known correct answers.
 2. Discounts / promo code analysis (does a promo code lower AOV?).
-3. Tableau dashboard on the CSV exports, published on Tableau Public.
+3. Tableau dashboard on the CSV exports, published on Tableau Public. Tableau Public is installed. Where we stopped (Dec 2026):
+   - `scripts/export_marts.py` exports only 6 marts: add `fct_sessions` (and change "6" to "7" in the docstring).
+   - First chart: `fct_orders.csv`, Month(Order Date) vs SUM(Net Revenue), with the filter Is Paid = True (expect ~EUR 500K/month).
+   - Relationships: `fct_order_items`–`dim_products` on `product_id`, `fct_orders`–`dim_customers` on `customer_id`.
+   - Open loose end: `agent/tools.py` `list_dimensions` still has `"???"` (should be `"dimensions"`) and `startswith("")` (should be `"•"`), plus a duplicate `if __name__` block.
 4. Later: a separate QA project.
